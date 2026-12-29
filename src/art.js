@@ -4,6 +4,10 @@ import oversizeFront from './photos/oversize-front.png';
 import oversizeSide from './photos/oversize-side.png';
 import slimFront from './photos/slim-front.png';
 import slimSide from './photos/slim-side.png';
+import sweatpantsFront from './photos/font-sweetpant.png';
+import sweatpantsSide from './photos/side-sweetpantss.png';
+import trousersFront from './photos/trousers-front.png';
+import trousersSide from './photos/trousers-side.png';
 
 export const C = {
   Oxblood: '#5d1d24',
@@ -15,6 +19,10 @@ export const C = {
   Midnight: '#1e2738',
   Onyx: '#1c1c1e',
   Forest: '#24362e',
+  Heather: '#a5a7aa',
+  Carbon: '#1f2022',
+  'Warm Sand': '#b9a68b',
+  Olive: '#7d7357',
 };
 
 export const P = [
@@ -76,6 +84,54 @@ export const P = [
     photo: [slimFront],
     sideScale: 0.885,
     sideShiftX: -2.4,
+    hookX: 50,
+  },
+  {
+    id: 'sweatpants',
+    index: '04',
+    name: 'Loopback Relaxed Sweatpants',
+    subtitle: 'Heavyweight brushed studio fleece',
+    fabric: 'Organic Loopback Cotton · 420 GSM',
+    fit: 'Relaxed wide-leg drape with braided drawcord',
+    price: 145,
+    colors: ['Heather', 'Sand', 'Carbon'],
+    filters: [
+      '',
+      'sepia(0.28) saturate(0.75) brightness(1.04) contrast(0.98)',
+      'brightness(0.32) saturate(0.15) contrast(1.16)',
+    ],
+    side: [sweatpantsSide],
+    photo: [sweatpantsFront],
+    isBottom: true,
+    frontScale: 2.1,
+    frontShiftY: 3.5,
+    sideScale: 2.1,
+    sideShiftX: 0,
+    sideShiftY: 3.5,
+    hookX: 50,
+  },
+  {
+    id: 'trousers',
+    index: '05',
+    name: 'Pleated Wool Trousers',
+    subtitle: 'Double-pleat wide studio drape',
+    fabric: 'Italian Virgin Wool · 290 GSM',
+    fit: 'High-waisted wide leg with pressed front crease',
+    price: 185,
+    colors: ['Warm Sand', 'Olive', 'Charcoal'],
+    filters: [
+      '',
+      'hue-rotate(16deg) saturate(0.72) brightness(0.84) contrast(1.06)',
+      'saturate(0.12) brightness(0.52) contrast(1.16)',
+    ],
+    side: [trousersSide],
+    photo: [trousersFront],
+    isBottom: true,
+    frontScale: 0.82,
+    frontShiftY: 4.8,
+    sideScale: 0.82,
+    sideShiftX: 1.2,
+    sideShiftY: 4.8,
     hookX: 50,
   },
 ];

@@ -11,9 +11,11 @@ import {
   useMotionValueEvent,
 } from 'framer-motion';
 import { C, P } from './art';
+import ShopTheLook from './ShopTheLook';
+import roomTall from './room-tall.jpg';
 
 const N = P.length;
-const INITIAL_INDEX = 1; // Heavyweight Boxy Tee centered between Oxblood Henley & Midnight Slim Knit
+const INITIAL_INDEX = 2; // Fine-Gauge Knit Tee centered across the 5-piece rail
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const clampIndex = (v) => clamp(v, 0, N - 1);
 const rubber = (v) => {
@@ -21,6 +23,134 @@ const rubber = (v) => {
   if (v > N - 1) return N - 1 + (v - (N - 1)) * 0.28;
   return v;
 };
+
+const STORY_CHANNELS = [
+  {
+    id: 'new-collection',
+    label: 'New Collection',
+    thumb: P[1].photo[0],
+    thumbBg: '#efe7de',
+    slides: [
+      {
+        id: 'nc-henley',
+        tag: 'New Collection · 01 / 03',
+        title: 'Mercerized\nKnit Henley',
+        caption: '16GG combed cotton at 240 GSM with a three-button tonal horn placket and structured rib cuffs.',
+        bg: 'linear-gradient(165deg, #3c181d 0%, #1f1113 62%, #110b0c 100%)',
+        garment: P[0].photo[0],
+        garmentSide: P[0].side[0],
+        cta: 'View Piece 01 · $135',
+        pieceIdx: 0,
+      },
+      {
+        id: 'nc-boxy',
+        tag: 'New Collection · 02 / 03',
+        title: 'Heavyweight\nBoxy Tee',
+        caption: '310 GSM organic loopback jersey engineered for an effortless architectural drop-shoulder drape.',
+        bg: 'linear-gradient(165deg, #38322c 0%, #201c19 60%, #12100e 100%)',
+        garment: P[1].photo[0],
+        garmentSide: P[1].side[0],
+        cta: 'View Piece 02 · $95',
+        pieceIdx: 1,
+      },
+      {
+        id: 'nc-slim',
+        tag: 'New Collection · 03 / 03',
+        title: 'Fine-Gauge\nKnit Tee',
+        caption: '18GG extra-fine merino blend knitted with seamless shoulders for crisp layering under outerwear.',
+        bg: 'linear-gradient(165deg, #1a2334 0%, #111622 60%, #0b0e14 100%)',
+        garment: P[2].photo[0],
+        garmentSide: P[2].side[0],
+        cta: 'View Piece 03 · $120',
+        pieceIdx: 2,
+      },
+    ],
+  },
+  {
+    id: 'our-story',
+    label: 'Our Story',
+    thumb: roomTall,
+    thumbBg: '#d8cbbd',
+    slides: [
+      {
+        id: 'os-atelier',
+        tag: 'Our Story · 01 / 02',
+        title: 'Designed to Hang.\nTailored to Move.',
+        caption: 'Autumn Studio Edit — three foundational silhouettes cut from Italian-milled cotton and extra-fine merino.',
+        bg: 'linear-gradient(165deg, #2b231d 0%, #171310 55%, #0e0c0a 100%)',
+        photo: roomTall,
+        cta: 'Explore the Rail',
+        pieceIdx: null,
+      },
+      {
+        id: 'os-craft',
+        tag: 'Our Story · 02 / 02',
+        title: 'Three Silhouettes.\nNine Colourways.',
+        caption: 'Every garment is finished in small batches and steamed on our curved steel rail before dispatch.',
+        bg: 'linear-gradient(165deg, #27221e 0%, #161311 65%, #0d0b0a 100%)',
+        trio: P.slice(0, 3).map((item) => item.photo[0]),
+        cta: 'Browse Collection',
+        pieceIdx: 1,
+      },
+    ],
+  },
+  {
+    id: 'fit-guide',
+    label: 'Fit Guide',
+    thumb: P[0].photo[0],
+    thumbBg: '#e7dcd2',
+    slides: [
+      {
+        id: 'fg-henley',
+        tag: 'Fit Guide · Piece 01',
+        title: 'Tailored\nClassic Fit',
+        caption: 'Mercerized Knit Henley — clean shoulder line with gentle ease through the chest. Take your true size.',
+        bg: 'linear-gradient(165deg, #2b1a1c 0%, #181112 62%, #0e0a0b 100%)',
+        garment: P[0].photo[0],
+        fitRows: [
+          ['S', '100 cm', '44 cm', '68 cm'],
+          ['M', '106 cm', '46 cm', '70 cm'],
+          ['L', '112 cm', '48 cm', '72 cm'],
+          ['XL', '118 cm', '50 cm', '74 cm'],
+        ],
+        cta: 'Select Henley · $135',
+        pieceIdx: 0,
+      },
+      {
+        id: 'fg-boxy',
+        tag: 'Fit Guide · Piece 02',
+        title: 'Relaxed\nDrop-Shoulder',
+        caption: 'Heavyweight Boxy Tee — wider chest and dropped shoulder seam for architectural volume.',
+        bg: 'linear-gradient(165deg, #2e2924 0%, #191614 62%, #0f0d0c 100%)',
+        garment: P[1].photo[0],
+        fitRows: [
+          ['S', '114 cm', '52 cm', '70 cm'],
+          ['M', '120 cm', '54 cm', '72 cm'],
+          ['L', '126 cm', '56 cm', '74 cm'],
+          ['XL', '132 cm', '58 cm', '76 cm'],
+        ],
+        cta: 'Select Boxy Tee · $95',
+        pieceIdx: 1,
+      },
+      {
+        id: 'fg-slim',
+        tag: 'Fit Guide · Piece 03',
+        title: 'Contoured\nSlim Knit',
+        caption: 'Fine-Gauge Knit Tee — close-cut body and neat ribbed hem designed to layer cleanly.',
+        bg: 'linear-gradient(165deg, #182030 0%, #10141e 62%, #0a0c12 100%)',
+        garment: P[2].photo[0],
+        fitRows: [
+          ['S', '96 cm', '43 cm', '67 cm'],
+          ['M', '102 cm', '45 cm', '69 cm'],
+          ['L', '108 cm', '47 cm', '71 cm'],
+          ['XL', '114 cm', '49 cm', '73 cm'],
+        ],
+        cta: 'Select Fine-Gauge · $120',
+        pieceIdx: 2,
+      },
+    ],
+  },
+];
 
 function useViewport() {
   const [size, setSize] = useState(() => ({
@@ -36,20 +166,19 @@ function useViewport() {
 }
 
 function getLayout({ w, h }) {
-  const railCenterY = clamp(h * 0.145, 78, 124);
+  const isNarrow = w < 640;
+  const railCenterY = isNarrow ? clamp(h * 0.195, 122, 152) : clamp(h * 0.165, 102, 138);
   const sag = clamp(w * 0.068, 24, 54);
-  const maxPieceH = Math.max(260, h - railCenterY - 178);
-  // All PNGs are 864x1152 (3:4 => 540:720)
-  const pieceW = Math.min(clamp(w * 0.56, 224, 390), maxPieceH * (540 / 720));
+  const maxPieceH = Math.max(240, h - railCenterY - 178);
+  const pieceW = Math.min(clamp(w * 0.54, 214, 380), maxPieceH * (540 / 720));
   const pieceH = pieceW * (720 / 540);
-  const stepX = pieceW * (w < 680 ? 0.62 : 0.78);
+  const stepX = pieceW * (isNarrow ? 0.62 : 0.78);
   const halfSpan = Math.max(w * 0.56, stepX * 2.35);
-  // Hook inner arch sits at y = 12 inside the 540x720 coordinate box
   const hookRestY = pieceH * (12 / 720);
   return { w, h, railCenterY, sag, pieceW, pieceH, stepX, halfSpan, hookRestY };
 }
 
-function HangerHook({ hookX = 50, uid, turn, night }) {
+function HangerHook({ hookX = 50, uid, turn, night, isBottom = false }) {
   const x = (hookX / 100) * 540;
   const gradId = `hk-${uid}`;
   const shoulderOpacity = useTransform(turn, [0.35, 0.85], [0, 0.92]);
@@ -65,20 +194,28 @@ function HangerHook({ hookX = 50, uid, turn, night }) {
         </linearGradient>
       </defs>
 
-      {/* Contact shadow on top of the rod */}
       <ellipse cx={x} cy="12.5" rx="7" ry="2.4" fill="rgba(22, 16, 12, 0.28)" />
 
-      {/* Subtle sculpted hanger shoulder bar visible inside front neckline */}
-      <motion.path
-        d={`M ${x - 84} 138 Q ${x} 102 ${x + 84} 138`}
-        fill="none"
-        stroke={night ? '#3d332c' : '#4a3d35'}
-        strokeWidth="9"
-        strokeLinecap="round"
-        style={{ opacity: shoulderOpacity }}
-      />
+      {isBottom ? (
+        <motion.path
+          d={`M ${x - 54} 122 L ${x + 54} 122`}
+          fill="none"
+          stroke={night ? '#6e5e4a' : '#5e585a'}
+          strokeWidth="6.5"
+          strokeLinecap="round"
+          style={{ opacity: shoulderOpacity }}
+        />
+      ) : (
+        <motion.path
+          d={`M ${x - 84} 138 Q ${x} 102 ${x + 84} 138`}
+          fill="none"
+          stroke={night ? '#3d332c' : '#4a3d35'}
+          strokeWidth="9"
+          strokeLinecap="round"
+          style={{ opacity: shoulderOpacity }}
+        />
+      )}
 
-      {/* Slender brushed-steel / champagne-brass hanger hook entering collar */}
       <path
         d={`M ${x - 8} 23 C ${x - 10} 9, ${x - 5} 3.5, ${x} 3.5 C ${x + 5.5} 3.5, ${x + 8} 8.5, ${x + 5} 15 C ${x + 2.5} 20, ${x} 23, ${x} 30 L ${x} 118`}
         fill="none"
@@ -106,17 +243,34 @@ function GarmentView({ p, colorIdx = 0, turn, uid, night = false, inModal = fals
   const sideOpacity = useTransform(turn, (t) => (hasFront ? (t < 0.5 ? 1 : 0) : 1));
   const frontOpacity = useTransform(turn, (t) => (hasFront ? (t < 0.5 ? 0 : 1) : 0));
 
+  const frontScale = p.frontScale ?? 1;
+  const frontShiftX = p.frontShiftX ?? 0;
+  const frontShiftY = p.frontShiftY ?? 0;
+  const frontImgStyle =
+    filter || frontScale !== 1 || frontShiftX !== 0 || frontShiftY !== 0
+      ? {
+          ...(filter ? { filter } : {}),
+          ...(frontScale !== 1 || frontShiftX !== 0 || frontShiftY !== 0
+            ? {
+                transform: `translate(${frontShiftX}%, ${frontShiftY}%) scale(${frontScale})`,
+                transformOrigin: '50% 50%',
+              }
+            : {}),
+        }
+      : undefined;
+
   const sideScale = p.sideScale ?? 1;
   const sideShiftX = p.sideShiftX ?? 0;
+  const sideShiftY = p.sideShiftY ?? 0;
   const sideImgStyle = {
     ...(filter ? { filter } : {}),
-    transform: `translateX(${sideShiftX}%) scale(${sideScale})`,
+    transform: `translate(${sideShiftX}%, ${sideShiftY}%) scale(${sideScale})`,
     transformOrigin: '50% 50%',
   };
 
   return (
     <div className={`turn ${inModal ? 'turn-modal' : ''}`}>
-      <HangerHook hookX={p.hookX} uid={uid} turn={turn} night={night} />
+      <HangerHook hookX={p.hookX} uid={uid} turn={turn} night={night} isBottom={p.isBottom} />
       {hasFront && (
         <motion.div
           className="garment-layer"
@@ -126,7 +280,7 @@ function GarmentView({ p, colorIdx = 0, turn, uid, night = false, inModal = fals
             src={p.photo[0]}
             alt={`${p.name} front view`}
             draggable="false"
-            style={filter ? { filter } : undefined}
+            style={frontImgStyle}
           />
         </motion.div>
       )}
@@ -156,7 +310,6 @@ function Piece({ p, i, colorIdx, pos, swing, spread, faced, showFront, tiltX, ti
     return Math.sign(v) * (inner + outer) * layout.stepX;
   });
 
-  // Exact quadratic Bezier vertical offset matching the curved rail
   const y = useTransform(x, (px) => {
     const u = Math.min(1, Math.abs(px) / layout.halfSpan);
     return -layout.sag * (u * u);
@@ -248,11 +401,6 @@ function CurvedRail({ layout, night }) {
       }}
     >
       <svg viewBox={`0 0 1000 ${h}`} preserveAspectRatio="none">
-        {/* Ceiling suspension cables */}
-        <line x1="80" y1={-160} x2="80" y2={topY + sag * 0.28} stroke={night ? 'rgba(232,215,189,0.22)' : 'rgba(55,44,38,0.18)'} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-        <line x1="920" y1={-160} x2="920" y2={topY + sag * 0.28} stroke={night ? 'rgba(232,215,189,0.22)' : 'rgba(55,44,38,0.18)'} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-
-        {/* Wall cast shadow */}
         <path
           d={`M 0 ${topY + 5} Q 500 ${ctrlY + 5} 1000 ${topY + 5}`}
           fill="none"
@@ -260,7 +408,6 @@ function CurvedRail({ layout, night }) {
           strokeWidth="12"
           vectorEffect="non-scaling-stroke"
         />
-        {/* Outer metallic bar */}
         <path
           d={pathD}
           fill="none"
@@ -268,7 +415,6 @@ function CurvedRail({ layout, night }) {
           strokeWidth="9.5"
           vectorEffect="non-scaling-stroke"
         />
-        {/* Inner metallic body */}
         <path
           d={pathD}
           fill="none"
@@ -276,7 +422,6 @@ function CurvedRail({ layout, night }) {
           strokeWidth="6.5"
           vectorEffect="non-scaling-stroke"
         />
-        {/* Specular highlight */}
         <path
           d={`M 0 ${topY - 0.8} Q 500 ${ctrlY - 0.8} 1000 ${topY - 0.8}`}
           fill="none"
@@ -286,6 +431,361 @@ function CurvedRail({ layout, night }) {
         />
       </svg>
     </div>
+  );
+}
+
+/* Instagram Stories-style Viewer across New Collection -> Our Story -> Fit Guide */
+function StoryViewer({ initialChannelIdx = 0, onMarkViewed, onClose, onJumpToPiece }) {
+  const [channelIdx, setChannelIdx] = useState(initialChannelIdx);
+  const [slideIdx, setSlideIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const holdStart = useRef(0);
+  const DURATION = 5500;
+
+  const channel = STORY_CHANNELS[channelIdx];
+  const slides = channel.slides;
+  const story = slides[slideIdx];
+
+  useEffect(() => {
+    onMarkViewed(channel.id);
+  }, [channel.id, onMarkViewed]);
+
+  useEffect(() => {
+    setProgress(0);
+  }, [channelIdx, slideIdx]);
+
+  const goNext = () => {
+    if (slideIdx < slides.length - 1) {
+      setSlideIdx((s) => s + 1);
+    } else if (channelIdx < STORY_CHANNELS.length - 1) {
+      setChannelIdx((c) => c + 1);
+      setSlideIdx(0);
+    } else {
+      onClose();
+    }
+  };
+
+  const goPrev = () => {
+    if (slideIdx > 0) {
+      setSlideIdx((s) => s - 1);
+    } else if (channelIdx > 0) {
+      const prevCh = STORY_CHANNELS[channelIdx - 1];
+      setChannelIdx((c) => c - 1);
+      setSlideIdx(prevCh.slides.length - 1);
+    } else {
+      setProgress(0);
+    }
+  };
+
+  useEffect(() => {
+    if (paused) return;
+    let raf;
+    let last = performance.now();
+    const tick = (now) => {
+      const dt = now - last;
+      last = now;
+      setProgress((prev) => {
+        const next = prev + dt / DURATION;
+        if (next >= 1) {
+          goNext();
+          return 0;
+        }
+        return next;
+      });
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [channelIdx, slideIdx, paused]);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight') goNext();
+      if (e.key === 'ArrowLeft') goPrev();
+      if (e.key === ' ') {
+        e.preventDefault();
+        setPaused((p) => !p);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [channelIdx, slideIdx]);
+
+  const handleTapZone = (e) => {
+    if (performance.now() - holdStart.current > 220) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const xRatio = (e.clientX - rect.left) / rect.width;
+    if (xRatio < 0.32) goPrev();
+    else goNext();
+  };
+
+  return (
+    <motion.div
+      className="story-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`SENO ${channel.label} story`}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.22 }}
+      onPointerDownCapture={(e) => e.stopPropagation()}
+    >
+      <motion.div
+        className="story-frame"
+        style={{ background: story.bg }}
+        initial={{ scale: 0.94, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        exit={{ scale: 0.94, opacity: 0 }}
+        transition={{ type: 'spring', stiffness: 280, damping: 28 }}
+        drag="y"
+        dragConstraints={{ top: 0, bottom: 160 }}
+        dragElastic={0.25}
+        onDragEnd={(_, info) => {
+          if (info.offset.y > 90 || info.velocity.y > 500) onClose();
+        }}
+      >
+        {/* Top segmented Instagram-style progress bars for the active story circle */}
+        <div
+          className="story-bars"
+          style={{ gridTemplateColumns: `repeat(${slides.length}, 1fr)` }}
+          aria-hidden="true"
+        >
+          {slides.map((s, i) => {
+            const fill = i < slideIdx ? 1 : i === slideIdx ? progress : 0;
+            return (
+              <div key={s.id} className="story-bar-track">
+                <div className="story-bar-fill" style={{ transform: `scaleX(${fill})` }} />
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Story header with channel avatar & quick circle switcher */}
+        <div className="story-head">
+          <div className="story-author">
+            <div className="story-avatar-ring">
+              <img src={channel.thumb} alt="" style={{ background: channel.thumbBg }} />
+            </div>
+            <div>
+              <strong>{channel.label}</strong>
+              <span>{story.tag}</span>
+            </div>
+          </div>
+
+          <div className="story-head-actions">
+            <button
+              className="story-icon-btn"
+              onClick={() => setPaused((p) => !p)}
+              aria-label={paused ? 'Play story' : 'Pause story'}
+            >
+              {paused ? '▶' : '❚❚'}
+            </button>
+            <button className="story-icon-btn" onClick={onClose} aria-label="Close stories">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        {/* Quick story channel pills (New Collection | Our Story | Fit Guide) */}
+        <div className="story-channels-bar">
+          {STORY_CHANNELS.map((ch, idx) => (
+            <button
+              key={ch.id}
+              className={`story-ch-pill ${idx === channelIdx ? 'active' : ''}`}
+              onClick={() => {
+                setChannelIdx(idx);
+                setSlideIdx(0);
+              }}
+            >
+              {ch.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Tap zones (hold to pause, tap left/right to navigate) */}
+        <div
+          className="story-touch-layer"
+          onPointerDown={() => {
+            holdStart.current = performance.now();
+            setPaused(true);
+          }}
+          onPointerUp={() => setPaused(false)}
+          onPointerCancel={() => setPaused(false)}
+          onClick={handleTapZone}
+        >
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={story.id}
+              className="story-body"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25 }}
+            >
+              {story.photo && (
+                <div className="story-photo-bg">
+                  <img src={story.photo} alt="" aria-hidden="true" />
+                  <div className="story-photo-scrim" />
+                </div>
+              )}
+
+              {story.garment && (
+                <div className={`story-garment-stage ${story.fitRows ? 'is-compact' : ''}`}>
+                  {story.garmentSide && (
+                    <img className="story-garment-side" src={story.garmentSide} alt="" aria-hidden="true" />
+                  )}
+                  <img className="story-garment-front" src={story.garment} alt={story.title} />
+                </div>
+              )}
+
+              {story.trio && (
+                <div className="story-trio">
+                  {story.trio.map((src, k) => (
+                    <img key={k} src={src} alt="" />
+                  ))}
+                </div>
+              )}
+
+              <div className="story-copy">
+                <h2>{story.title}</h2>
+                <p>{story.caption}</p>
+
+                {story.fitRows && (
+                  <div className="story-fit-card">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Size</th>
+                          <th>Chest</th>
+                          <th>Shoulder</th>
+                          <th>Length</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {story.fitRows.map(([sz, ch, sh, ln]) => (
+                          <tr key={sz}>
+                            <td>{sz}</td>
+                            <td>{ch}</td>
+                            <td>{sh}</td>
+                            <td>{ln}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        <div className="story-foot">
+          <button
+            className="story-cta"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (story.pieceIdx !== null) {
+                onJumpToPiece(story.pieceIdx);
+              }
+              onClose();
+            }}
+          >
+            <span>{story.cta}</span>
+            <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+function SearchOverlay({ onClose, onSelectPiece, night }) {
+  const [query, setQuery] = useState('');
+  const inputRef = useRef();
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  const q = query.trim().toLowerCase();
+  const matches = P.map((item, idx) => ({ item, idx })).filter(({ item }) => {
+    if (!q) return true;
+    return (
+      item.name.toLowerCase().includes(q) ||
+      item.subtitle.toLowerCase().includes(q) ||
+      item.fabric.toLowerCase().includes(q) ||
+      item.colors.some((c) => c.toLowerCase().includes(q))
+    );
+  });
+
+  return (
+    <motion.div
+      className="sheet-backdrop"
+      data-theme={night ? 'night' : 'day'}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      onClick={onClose}
+      onPointerDownCapture={(e) => e.stopPropagation()}
+    >
+      <motion.div
+        className="search-card"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search collection"
+        initial={{ y: -16, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={{ y: -12, opacity: 0 }}
+        transition={{ duration: 0.2 }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="search-input-row">
+          <input
+            ref={inputRef}
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search pieces, fabrics, or colourways (e.g. Merino, Oxblood)..."
+            aria-label="Search garments"
+          />
+          <button className="close" onClick={onClose}>
+            Close
+          </button>
+        </div>
+        <ul className="search-results">
+          {matches.length ? (
+            matches.map(({ item, idx }) => (
+              <li key={item.id}>
+                <button
+                  className="search-hit"
+                  onClick={() => {
+                    onSelectPiece(idx);
+                    onClose();
+                  }}
+                >
+                  <img
+                    src={item.photo[0]}
+                    alt=""
+                    style={item.frontScale > 1 ? { transform: `scale(${item.frontScale})` } : undefined}
+                  />
+                  <div>
+                    <strong>{item.name}</strong>
+                    <span>
+                      {item.fabric} · {item.colors.join(', ')}
+                    </span>
+                  </div>
+                  <span className="search-price">${item.price}</span>
+                </button>
+              </li>
+            ))
+          ) : (
+            <li className="search-empty">No pieces match “{query}”.</li>
+          )}
+        </ul>
+      </motion.div>
+    </motion.div>
   );
 }
 
@@ -376,6 +876,7 @@ function Detail({ p, colorIdx, onColorChange, onClose, onAdd, onOpenBag, night }
                   color: p.colors[colorIdx],
                   filter: p.filters[colorIdx],
                   thumb: p.photo[0],
+                  thumbScale: p.frontScale > 1 ? p.frontScale : undefined,
                   size,
                   price: p.price,
                 });
@@ -428,6 +929,10 @@ export default function App() {
   const [colors, setColors] = useState(() => P.map(() => 0));
   const [bag, setBag] = useState([]);
   const [showBag, setShowBag] = useState(false);
+  const [storyChannel, setStoryChannel] = useState(null);
+  const [viewedStories, setViewedStories] = useState({});
+  const [showSearch, setShowSearch] = useState(false);
+  const [showAccount, setShowAccount] = useState(false);
   const [night, setNight] = useState(false);
   const [checkedOut, setCheckedOut] = useState(false);
 
@@ -464,12 +969,12 @@ export default function App() {
     let from = null;
 
     const wheel = (e) => {
-      if (document.querySelector('dialog[open]')) return;
+      if (document.querySelector('dialog[open]') || document.querySelector('.story-backdrop') || document.querySelector('.sheet-backdrop')) return;
+      // Let vertical wheel scroll the page naturally to #shop-the-look
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       e.preventDefault();
       setFace(null);
-      const d =
-        (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) *
-        (e.deltaMode ? 40 : 1);
+      const d = e.deltaX * (e.deltaMode ? 40 : 1);
       if (from === null) from = Math.round(target.current);
       const next = clampIndex(target.current + d / 260);
       target.current = next;
@@ -488,7 +993,7 @@ export default function App() {
     };
 
     const key = (e) => {
-      if (document.querySelector('dialog[open]')) return;
+      if (document.querySelector('dialog[open]') || document.querySelector('.story-backdrop') || document.querySelector('.sheet-backdrop')) return;
       const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
       if (k) {
         const next = clampIndex(Math.round(target.current) + k);
@@ -559,6 +1064,7 @@ export default function App() {
         }}
         onPointerDown={() => {
           panned.current = false;
+          setShowAccount(false);
         }}
         onPanStart={() => {
           panned.current = true;
@@ -566,8 +1072,8 @@ export default function App() {
           pos.stop();
         }}
         onPan={(_, info) => {
-          const delta = Math.abs(info.delta.x) > Math.abs(info.delta.y) ? info.delta.x : info.delta.y;
-          const raw = pos.get() - delta / Math.max(160, layout.stepX * 1.15);
+          if (Math.abs(info.delta.x) < Math.abs(info.delta.y)) return;
+          const raw = pos.get() - info.delta.x / Math.max(160, layout.stepX * 1.15);
           pos.set(rubber(raw));
         }}
         onPanEnd={(_, info) => {
@@ -581,35 +1087,116 @@ export default function App() {
         <div className="studio-glow" aria-hidden="true" />
         <div className="studio-grain" aria-hidden="true" />
 
-        <header className="top">
-          <div className="brand-lockup">
-            <span className="brand">SENO</span>
-            <span className="season-tag">Atelier Edit · 01–03</span>
-          </div>
-          <div className="top-actions" onPointerDownCapture={(e) => e.stopPropagation()}>
+        <header className="top" onPointerDownCapture={(e) => e.stopPropagation()}>
+          <a
+            href="#rail"
+            className="brand"
+            onClick={(e) => {
+              e.preventDefault();
+              jumpTo(INITIAL_INDEX);
+            }}
+          >
+            SENO
+          </a>
+
+          <nav className="story-tray" aria-label="Stories">
+            {STORY_CHANNELS.map((ch, idx) => {
+              const seen = Boolean(viewedStories[ch.id]);
+              return (
+                <button
+                  key={ch.id}
+                  className="story-circle-btn"
+                  onClick={() => setStoryChannel(idx)}
+                  aria-label={`Open ${ch.label} story`}
+                >
+                  <span className={`story-ring ${seen ? 'is-seen' : ''}`}>
+                    <span className="story-ring-inner" style={{ background: ch.thumbBg }}>
+                      <img src={ch.thumb} alt="" />
+                    </span>
+                  </span>
+                  <span className="story-circle-label">{ch.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="top-icons">
             <button
-              className="mode-btn"
-              onClick={() => setNight((v) => !v)}
-              aria-label={`Switch to ${night ? 'daylight' : 'evening'} lighting`}
+              className="icon-btn"
+              aria-label="Search collection"
+              onClick={() => setShowSearch(true)}
             >
-              <span className={`mode-dot ${night ? 'is-night' : ''}`} aria-hidden="true" />
-              {night ? 'Nocturne' : 'Daylight'}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="20" y1="20" x2="16.2" y2="16.2" />
+              </svg>
             </button>
+
+            <div className="account-wrap">
+              <button
+                className="icon-btn"
+                aria-label="Account and studio lighting"
+                aria-expanded={showAccount}
+                onClick={() => setShowAccount((v) => !v)}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M20 21a8 8 0 0 0-16 0" />
+                  <circle cx="12" cy="8" r="4" />
+                </svg>
+              </button>
+
+              <AnimatePresence>
+                {showAccount && (
+                  <motion.div
+                    className="account-menu"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 4 }}
+                    transition={{ duration: 0.16 }}
+                  >
+                    <p className="eyebrow">Atelier Guest</p>
+                    <button
+                      className="account-item"
+                      onClick={() => setNight((v) => !v)}
+                    >
+                      <span>Studio Lighting</span>
+                      <span className="account-pill">{night ? 'Nocturne' : 'Daylight'}</span>
+                    </button>
+                    <button
+                      className="account-item"
+                      onClick={() => {
+                        setShowAccount(false);
+                        setStoryChannel(0);
+                      }}
+                    >
+                      <span>Watch Stories</span>
+                      <span>↗</span>
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
             <button
-              className="bag-btn"
+              className="icon-btn bag-icon-btn"
+              aria-label={`Shopping bag (${bag.length} items)`}
               onClick={() => {
                 setCheckedOut(false);
                 setShowBag(!showBag);
               }}
             >
-              Bag ({bag.length})
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M6 8h12l1 12H5L6 8z" />
+                <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+              </svg>
+              {bag.length > 0 && <span className="bag-badge">{bag.length}</span>}
             </button>
           </div>
         </header>
 
         <CurvedRail layout={layout} night={night} />
 
-        <div className="rail-items">
+        <div className="rail-items" id="rail">
           {P.map((item, i) => (
             <Piece
               key={item.id}
@@ -673,7 +1260,7 @@ export default function App() {
                 transition={{ duration: 0.24 }}
               >
                 <p className="subtitle">
-                  {p.index} / 03 · {p.fabric}
+                  {p.index} / {String(N).padStart(2, '0')} · {p.fabric}
                 </p>
                 <h1 aria-live="polite">{p.name}</h1>
                 <div className="stage-controls">
@@ -718,81 +1305,142 @@ export default function App() {
               </motion.div>
             )}
           </AnimatePresence>
-        </footer>
 
-        <AnimatePresence>
-          {showBag && (
-            <motion.aside
-              id="bag"
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'spring', stiffness: 280, damping: 30 }}
-              onPointerDownCapture={(e) => e.stopPropagation()}
-            >
-              <div className="bag-head">
-                <div>
-                  <p className="eyebrow">SENO Atelier</p>
-                  <h2>Your Bag</h2>
-                </div>
-                <button className="close" onClick={() => setShowBag(false)}>
-                  Close
-                </button>
-              </div>
-              {bag.length ? (
-                <>
-                  <ul className="bag-list">
-                    {bag.map((item, idx) => (
-                      <li key={idx}>
-                        <div className="bag-thumb">
-                          <img
-                            src={item.thumb}
-                            alt={item.name}
-                            style={item.filter ? { filter: item.filter } : undefined}
-                          />
-                        </div>
-                        <div className="bag-meta">
-                          <strong>{item.name}</strong>
-                          <span>
-                            {item.color} · Size {item.size}
-                          </span>
-                          <button
-                            className="remove-btn"
-                            onClick={() => setBag((prev) => prev.filter((_, j) => j !== idx))}
-                          >
-                            Remove
-                          </button>
-                        </div>
-                        <div className="bag-right">
-                          <span>${item.price}</span>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="bag-summary">
-                    <div className="bag-foot">
-                      <span>Subtotal</span>
-                      <strong>${total}</strong>
-                    </div>
-                    <p className="bag-note">Complimentary linen garment bag & express courier.</p>
-                    <button
-                      className="add"
-                      onClick={() => setCheckedOut(true)}
-                    >
-                      {checkedOut ? 'Order Reserved — Studio Confirmation Sent' : 'Reserve Selection'}
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <div className="bag-empty-wrap">
-                  <p className="bag-empty">Your atelier bag is currently empty.</p>
-                  <p className="bag-note">Tap any piece on the rail to inspect fabric, colourway, and fit.</p>
-                </div>
-              )}
-            </motion.aside>
-          )}
-        </AnimatePresence>
+          <a
+            href="#shop-the-look"
+            className="lookbook-cue"
+            aria-label="Scroll to Shop the Look"
+          >
+            <span>Shop the Look</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+
+          <button
+            className="light-corner"
+            onClick={() => setNight((v) => !v)}
+            aria-label={`Switch to ${night ? 'daylight' : 'evening'} lighting`}
+            title={night ? 'Switch to Daylight' : 'Switch to Nocturne'}
+          >
+            <span className={`mode-dot ${night ? 'is-night' : ''}`} aria-hidden="true" />
+          </button>
+        </footer>
       </motion.section>
+
+      <ShopTheLook
+        night={night}
+        onAddToBag={(items) =>
+          setBag((prev) => [...prev, ...(Array.isArray(items) ? items : [items])])
+        }
+        onOpenBag={() => {
+          setCheckedOut(false);
+          setShowBag(true);
+        }}
+      />
+
+      <AnimatePresence>
+        {showBag && (
+          <motion.aside
+            id="bag"
+            data-theme={night ? 'night' : 'day'}
+            initial={{ x: '100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '100%' }}
+            transition={{ type: 'spring', stiffness: 280, damping: 30 }}
+            onPointerDownCapture={(e) => e.stopPropagation()}
+          >
+            <div className="bag-head">
+              <div>
+                <p className="eyebrow">SENO Atelier</p>
+                <h2>Your Bag</h2>
+              </div>
+              <button className="close" onClick={() => setShowBag(false)}>
+                Close
+              </button>
+            </div>
+            {bag.length ? (
+              <>
+                <ul className="bag-list">
+                  {bag.map((item, idx) => (
+                    <li key={idx}>
+                      <div className="bag-thumb">
+                        <img
+                          src={item.thumb}
+                          alt={item.name}
+                          className={item.thumbCrop === 'trouser' ? 'is-trouser' : undefined}
+                          style={
+                            item.filter || item.thumbScale
+                              ? {
+                                  ...(item.filter ? { filter: item.filter } : {}),
+                                  ...(item.thumbScale ? { transform: `scale(${item.thumbScale})` } : {}),
+                                }
+                              : undefined
+                          }
+                        />
+                      </div>
+                      <div className="bag-meta">
+                        <strong>{item.name}</strong>
+                        <span>
+                          {item.color} · Size {item.size}
+                        </span>
+                        <button
+                          className="remove-btn"
+                          onClick={() => setBag((prev) => prev.filter((_, j) => j !== idx))}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                      <div className="bag-right">
+                        <span>${item.price}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <div className="bag-summary">
+                  <div className="bag-foot">
+                    <span>Subtotal</span>
+                    <strong>${total}</strong>
+                  </div>
+                  <p className="bag-note">Complimentary linen garment bag & express courier.</p>
+                  <button
+                    className="add"
+                    onClick={() => setCheckedOut(true)}
+                  >
+                    {checkedOut ? 'Order Reserved — Studio Confirmation Sent' : 'Reserve Selection'}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="bag-empty-wrap">
+                <p className="bag-empty">Your atelier bag is currently empty.</p>
+                <p className="bag-note">Tap any piece on the rail or a look below to inspect fabric, colourway, and fit.</p>
+              </div>
+            )}
+          </motion.aside>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {storyChannel !== null && (
+          <StoryViewer
+            initialChannelIdx={storyChannel}
+            onMarkViewed={(id) =>
+              setViewedStories((prev) => (prev[id] ? prev : { ...prev, [id]: true }))
+            }
+            onClose={() => setStoryChannel(null)}
+            onJumpToPiece={(pieceIdx) => jumpTo(pieceIdx)}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showSearch && (
+          <SearchOverlay
+            onClose={() => setShowSearch(false)}
+            onSelectPiece={(pieceIdx) => jumpTo(pieceIdx)}
+            night={night}
+          />
+        )}
+      </AnimatePresence>
 
       {open !== null && (
         <Detail
