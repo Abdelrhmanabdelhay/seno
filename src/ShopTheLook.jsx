@@ -17,7 +17,7 @@ const getSpread = () => {
   return 38;
 };
 
-function Figure({ look, idx, rotation, spread, isFront, isBack, still, night, onSelect, onOpen }) {
+function Figure({ look, idx, rotation, spread, isFront, isBack, still, night, onOpen }) {
   const angle = useTransform(rotation, (r) => (idx - r) * STEP);
   const depth = useTransform(angle, (a) => (Math.cos(a) + 1) / 2); // 1 front, 0 back
   const left = useTransform([angle, spread], ([a, sp]) => `${50 + Math.sin(a) * sp}%`);
@@ -30,7 +30,7 @@ function Figure({ look, idx, rotation, spread, isFront, isBack, still, night, on
   const zIndex = useTransform(depth, (d) => 1 + Math.round(d * 100));
 
   return (
-    <motion.div style={{ left, zIndex }} className={`absolute bottom-6 h-[var(--fh)] w-0 transition-[opacity,visibility] duration-300 ${isBack ? 'max-sm:invisible max-sm:opacity-0' : ''}`}>
+    <motion.div style={{ left, zIndex }} className={`absolute bottom-6 h-[var(--fh)] w-0 transition-[opacity,visibility] duration-300 ${isBack ? 'max-sm:pointer-events-none max-sm:invisible max-sm:opacity-0' : ''}`}>
       <motion.div
         style={{ y, scale, opacity, filter, transformOrigin: '50% 100%' }}
         className="absolute bottom-0 left-0 h-full w-max"
@@ -44,11 +44,11 @@ function Figure({ look, idx, rotation, spread, isFront, isBack, still, night, on
             animate={still ? {} : { scaleY: [1, 1.006, 1], rotate: [-0.25, 0.25, -0.25] }}
             transition={{ duration: 5 + idx * 0.4, repeat: Infinity, ease: 'easeInOut' }}
             style={{ transformOrigin: '50% 100%', height: 'var(--fh)', width: 'auto', maxWidth: 'none' }}
-            className="pointer-events-none relative block"
+            className="pointer-events-none relative block select-none"
           />
           {/* narrow tap area over the body only, so side models stay tappable */}
-          <motion.div
-            onTap={() => (isFront ? onOpen(null) : onSelect(idx))}
+          <div
+            data-figure-idx={idx}
             className="absolute inset-y-0 left-1/2 w-[calc(var(--fh)*0.24)] -translate-x-1/2 cursor-pointer"
           />
           {isFront && look.hotspots.map((spot, i) => (
@@ -56,7 +56,7 @@ function Figure({ look, idx, rotation, spread, isFront, isBack, still, night, on
               key={spot.id}
               type="button"
               aria-label={`View ${spot.label}`}
-              onClick={() => onOpen(spot.id)}
+              onClick={(e) => { e.stopPropagation(); onOpen(spot.id); }}
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ delay: 0.15 + i * 0.12, type: 'spring' }}
@@ -170,12 +170,12 @@ function LookDrawer({ look, highlight, night, onClose, onAddItems, onOpenBag }) 
 
 export default function ShopTheLook({ night = false, onAddToBag, onOpenBag }) {
   const stageRef = useRef(null);
-  const dragged = useRef(false);
-  const start = useRef(0);
+  const gesture = useRef(null);
+  const hasInteracted = useRef(false);
   const target = useRef(0);
   const still = useReducedMotion();
-  const inView = useInView(stageRef, { once: true, amount: 0.3 });
-  const rotation = useMotionValue(-2);
+  const inView = useInView(stageRef, { once: true, amount: 0.15 });
+  const rotation = useMotionValue(-1);
   const spread = useMotionValue(getSpread());
   const [front, setFront] = useState(0);
   const [open, setOpen] = useState(null); // { look, spot }
@@ -189,23 +189,101 @@ export default function ShopTheLook({ night = false, onAddToBag, onOpenBag }) {
   useMotionValueEvent(rotation, 'change', (r) => setFront(wrap(Math.round(r))));
   const wordX = useTransform(rotation, (r) => (still ? 0 : Math.sin(r * STEP) * 24));
 
-  const spinTo = (value) => {
+  const spinTo = (value, isUserAction = true) => {
+    if (isUserAction) hasInteracted.current = true;
     target.current = value;
     animate(rotation, value, still ? { duration: 0 } : { type: 'spring', stiffness: 70, damping: 16 });
   };
   // shortest way round the circle
   const select = (idx) => {
-    if (dragged.current) return;
     const now = Math.round(rotation.get());
     let d = wrap(idx - now);
     if (d > COUNT / 2) d -= COUNT;
     spinTo(now + d);
   };
 
-  useEffect(() => { if (inView) spinTo(0); }, [inView]);
+  useEffect(() => {
+    if (inView && !hasInteracted.current) spinTo(0, false);
+  }, [inView]);
 
   const pxPerStep = () => (stageRef.current?.offsetWidth || 600) * 0.3;
   const look = LOOKS[front];
+
+  const onStagePointerDown = (e) => {
+    if (e.target.closest('button')) return;
+    const hitEl = e.target.closest('[data-figure-idx]');
+    const hitIdx = hitEl ? Number(hitEl.getAttribute('data-figure-idx')) : null;
+    rotation.stop();
+    gesture.current = {
+      id: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      lastX: e.clientX,
+      lastT: performance.now(),
+      vx: 0,
+      startRot: rotation.get(),
+      locked: null,
+      hitIdx,
+    };
+  };
+
+  const onStagePointerMove = (e) => {
+    const g = gesture.current;
+    if (!g || g.id !== e.pointerId) return;
+    const dx = e.clientX - g.startX;
+    const dy = e.clientY - g.startY;
+    if (!g.locked) {
+      if (Math.hypot(dx, dy) < 6) return;
+      if (Math.abs(dy) > Math.abs(dx) * 1.15) {
+        g.locked = 'y';
+        return;
+      }
+      g.locked = 'x';
+      hasInteracted.current = true;
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    }
+    if (g.locked === 'x') {
+      const now = performance.now();
+      const dt = Math.max(1, now - g.lastT);
+      g.vx = ((e.clientX - g.lastX) / dt) * 1000;
+      g.lastX = e.clientX;
+      g.lastT = now;
+      rotation.set(g.startRot - dx / pxPerStep());
+    }
+  };
+
+  const onStagePointerUp = (e) => {
+    const g = gesture.current;
+    if (!g || g.id !== e.pointerId) return;
+    gesture.current = null;
+
+    if (g.locked === 'x') {
+      const dx = e.clientX - g.startX;
+      const base = Math.round(g.startRot);
+      const projected = Math.round(rotation.get() - (g.vx / pxPerStep()) * 0.16);
+      if (projected === base && (Math.abs(dx) > 22 || Math.abs(g.vx) > 160)) {
+        const dir = dx < 0 || g.vx < -160 ? 1 : -1;
+        spinTo(base + dir);
+      } else {
+        spinTo(projected);
+      }
+      return;
+    }
+
+    if (g.locked === 'y') return;
+
+    if (g.hitIdx !== null) {
+      if (g.hitIdx === front) setOpen({ look: LOOKS[g.hitIdx], spot: null });
+      else select(g.hitIdx);
+    }
+  };
+
+  const onStagePointerCancel = (e) => {
+    const g = gesture.current;
+    if (!g || g.id !== e.pointerId) return;
+    gesture.current = null;
+    if (g.locked === 'x') spinTo(Math.round(rotation.get()));
+  };
 
   return (
     <section id="shop-the-look" aria-label="Shop the Look Editorial Lineup"
@@ -227,7 +305,7 @@ export default function ShopTheLook({ night = false, onAddToBag, onOpenBag }) {
           <div className="flex items-center gap-1 rounded-full border border-current/12 bg-current/[0.03] p-1">
             {LOOKS.map((l, i) => (
               <button key={l.id} type="button" aria-pressed={front === i}
-                onClick={() => { dragged.current = false; select(i); }}
+                onClick={() => select(i)}
                 className={`rounded-full px-2.5 py-1 font-['Manrope',sans-serif] text-[11px] font-semibold tracking-[0.06em] transition-all ${front === i ? (night ? 'bg-[#f3ede5] text-[#141210]' : 'bg-[#1d1917] text-[#F3EFEA]') : 'opacity-60 hover:opacity-100'}`}>
                 {l.number}
               </button>
@@ -238,7 +316,7 @@ export default function ShopTheLook({ night = false, onAddToBag, onOpenBag }) {
         </div>
       </div>
 
-      <motion.div
+      <div
         ref={stageRef}
         tabIndex={0}
         role="group"
@@ -247,10 +325,10 @@ export default function ShopTheLook({ night = false, onAddToBag, onOpenBag }) {
           if (e.key === 'ArrowRight') spinTo(target.current + 1);
           if (e.key === 'ArrowLeft') spinTo(target.current - 1);
         }}
-        onPointerDown={() => { dragged.current = false; }}
-        onPanStart={() => { dragged.current = true; rotation.stop(); start.current = rotation.get(); }}
-        onPan={(_, info) => rotation.set(start.current - info.offset.x / pxPerStep())}
-        onPanEnd={(_, info) => spinTo(Math.round(rotation.get() - (info.velocity.x / pxPerStep()) * 0.15))}
+        onPointerDown={onStagePointerDown}
+        onPointerMove={onStagePointerMove}
+        onPointerUp={onStagePointerUp}
+        onPointerCancel={onStagePointerCancel}
         style={{ touchAction: 'pan-y' }}
         className="relative mx-auto [--fh:clamp(270px,min(62svh,112vw),450px)] sm:[--fh:clamp(300px,min(70svh,60vw),660px)] h-[calc(var(--fh)+72px)] sm:h-[calc(var(--fh)+clamp(56px,10vw,120px))] max-w-[1300px] cursor-grab select-none active:cursor-grabbing"
       >
@@ -270,10 +348,9 @@ export default function ShopTheLook({ night = false, onAddToBag, onOpenBag }) {
 
         {LOOKS.map((l, i) => (
           <Figure isBack={[2, COUNT - 2].includes(wrap(i - front))} night={night} key={l.id} look={l} idx={i} rotation={rotation} spread={spread} still={still} isFront={front === i}
-            onSelect={select}
-            onOpen={(spot) => !dragged.current && setOpen({ look: l, spot })} />
+            onOpen={(spot) => setOpen({ look: l, spot })} />
         ))}
-      </motion.div>
+      </div>
 
       <motion.div key={look.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
         aria-live="polite" className="relative mt-3 px-4 text-center">

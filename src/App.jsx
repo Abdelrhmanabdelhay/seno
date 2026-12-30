@@ -440,7 +440,8 @@ function StoryViewer({ initialChannelIdx = 0, onMarkViewed, onClose, onJumpToPie
   const [slideIdx, setSlideIdx] = useState(0);
   const [paused, setPaused] = useState(false);
   const [progress, setProgress] = useState(0);
-  const holdStart = useRef(0);
+  const touchStart = useRef(null);
+  const dragY = useMotionValue(0);
   const DURATION = 5500;
 
   const channel = STORY_CHANNELS[channelIdx];
@@ -482,17 +483,15 @@ function StoryViewer({ initialChannelIdx = 0, onMarkViewed, onClose, onJumpToPie
     if (paused) return;
     let raf;
     let last = performance.now();
+    let elapsed = progress * DURATION;
     const tick = (now) => {
-      const dt = now - last;
+      elapsed += now - last;
       last = now;
-      setProgress((prev) => {
-        const next = prev + dt / DURATION;
-        if (next >= 1) {
-          goNext();
-          return 0;
-        }
-        return next;
-      });
+      if (elapsed >= DURATION) {
+        goNext();
+        return;
+      }
+      setProgress(elapsed / DURATION);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -513,12 +512,63 @@ function StoryViewer({ initialChannelIdx = 0, onMarkViewed, onClose, onJumpToPie
     return () => window.removeEventListener('keydown', onKey);
   }, [channelIdx, slideIdx]);
 
-  const handleTapZone = (e) => {
-    if (performance.now() - holdStart.current > 220) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const xRatio = (e.clientX - rect.left) / rect.width;
-    if (xRatio < 0.32) goPrev();
-    else goNext();
+  const onTouchPointerDown = (e) => {
+    touchStart.current = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      t: performance.now(),
+    };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    setPaused(true);
+  };
+
+  const onTouchPointerMove = (e) => {
+    if (!touchStart.current || touchStart.current.id !== e.pointerId) return;
+    const dx = e.clientX - touchStart.current.x;
+    const dy = e.clientY - touchStart.current.y;
+    if (dy > 10 && Math.abs(dy) > Math.abs(dx) * 1.2) {
+      dragY.set(Math.min(dy * 0.65, 160));
+    }
+  };
+
+  const onTouchPointerUp = (e) => {
+    setPaused(false);
+    const start = touchStart.current;
+    if (!start || start.id !== e.pointerId) return;
+    touchStart.current = null;
+
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    const dt = performance.now() - start.t;
+
+    if (dy > 85 && Math.abs(dy) > Math.abs(dx) * 1.2) {
+      onClose();
+      return;
+    }
+    animate(dragY, 0, { duration: 0.2 });
+
+    // Horizontal swipe like Instagram Stories
+    if (Math.abs(dx) >= 24 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) goNext();
+      else goPrev();
+      return;
+    }
+
+    // Tap left (~30%) to go back, tap right (~70%) to advance (no dead-zone gap)
+    if (Math.hypot(dx, dy) < 24 && dt < 650) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const xRatio = (e.clientX - rect.left) / rect.width;
+      if (xRatio < 0.3) goPrev();
+      else goNext();
+    }
+  };
+
+  const onTouchPointerCancel = (e) => {
+    if (!touchStart.current || touchStart.current.id !== e.pointerId) return;
+    touchStart.current = null;
+    setPaused(false);
+    animate(dragY, 0, { duration: 0.2 });
   };
 
   return (
@@ -535,17 +585,11 @@ function StoryViewer({ initialChannelIdx = 0, onMarkViewed, onClose, onJumpToPie
     >
       <motion.div
         className="story-frame"
-        style={{ background: story.bg }}
+        style={{ background: story.bg, y: dragY }}
         initial={{ scale: 0.94, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.94, opacity: 0 }}
         transition={{ type: 'spring', stiffness: 280, damping: 28 }}
-        drag="y"
-        dragConstraints={{ top: 0, bottom: 160 }}
-        dragElastic={0.25}
-        onDragEnd={(_, info) => {
-          if (info.offset.y > 90 || info.velocity.y > 500) onClose();
-        }}
       >
         {/* Top segmented Instagram-style progress bars for the active story circle */}
         <div
@@ -605,16 +649,13 @@ function StoryViewer({ initialChannelIdx = 0, onMarkViewed, onClose, onJumpToPie
           ))}
         </div>
 
-        {/* Tap zones (hold to pause, tap left/right to navigate) */}
+        {/* Tap zones (hold to pause, tap left/right or swipe to navigate) */}
         <div
           className="story-touch-layer"
-          onPointerDown={() => {
-            holdStart.current = performance.now();
-            setPaused(true);
-          }}
-          onPointerUp={() => setPaused(false)}
-          onPointerCancel={() => setPaused(false)}
-          onClick={handleTapZone}
+          onPointerDown={onTouchPointerDown}
+          onPointerMove={onTouchPointerMove}
+          onPointerUp={onTouchPointerUp}
+          onPointerCancel={onTouchPointerCancel}
         >
           <AnimatePresence mode="wait">
             <motion.div
@@ -627,7 +668,7 @@ function StoryViewer({ initialChannelIdx = 0, onMarkViewed, onClose, onJumpToPie
             >
               {story.photo && (
                 <div className="story-photo-bg">
-                  <img src={story.photo} alt="" aria-hidden="true" />
+                  <img src={story.photo} alt="" aria-hidden="true" draggable="false" />
                   <div className="story-photo-scrim" />
                 </div>
               )}
@@ -635,16 +676,16 @@ function StoryViewer({ initialChannelIdx = 0, onMarkViewed, onClose, onJumpToPie
               {story.garment && (
                 <div className={`story-garment-stage ${story.fitRows ? 'is-compact' : ''}`}>
                   {story.garmentSide && (
-                    <img className="story-garment-side" src={story.garmentSide} alt="" aria-hidden="true" />
+                    <img className="story-garment-side" src={story.garmentSide} alt="" aria-hidden="true" draggable="false" />
                   )}
-                  <img className="story-garment-front" src={story.garment} alt={story.title} />
+                  <img className="story-garment-front" src={story.garment} alt={story.title} draggable="false" />
                 </div>
               )}
 
               {story.trio && (
                 <div className="story-trio">
                   {story.trio.map((src, k) => (
-                    <img key={k} src={src} alt="" />
+                    <img key={k} src={src} alt="" draggable="false" />
                   ))}
                 </div>
               )}
