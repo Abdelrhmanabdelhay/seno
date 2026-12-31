@@ -158,9 +158,24 @@ function useViewport() {
     h: typeof window !== 'undefined' ? window.innerHeight : 800,
   }));
   useEffect(() => {
-    const onResize = () => setSize({ w: window.innerWidth, h: window.innerHeight });
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    let raf = 0;
+    const onResize = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        setSize((prev) => {
+          // Ignore small height-only jitter from mobile URL/toolbar collapse during vertical scroll
+          if (prev.w === w && Math.abs(prev.h - h) < 120) return prev;
+          return { w, h };
+        });
+      });
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', onResize);
+    };
   }, []);
   return size;
 }
@@ -280,6 +295,7 @@ function GarmentView({ p, colorIdx = 0, turn, uid, night = false, inModal = fals
             src={p.photo[0]}
             alt={`${p.name} front view`}
             draggable="false"
+            decoding="async"
             style={frontImgStyle}
           />
         </motion.div>
@@ -292,6 +308,7 @@ function GarmentView({ p, colorIdx = 0, turn, uid, night = false, inModal = fals
           src={p.side[0]}
           alt={`${p.name} side view`}
           draggable="false"
+          decoding="async"
           style={sideImgStyle}
         />
       </motion.div>
@@ -439,7 +456,8 @@ function StoryViewer({ initialChannelIdx = 0, onMarkViewed, onClose, onJumpToPie
   const [channelIdx, setChannelIdx] = useState(initialChannelIdx);
   const [slideIdx, setSlideIdx] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const progress = useMotionValue(0);
+  const elapsedRef = useRef(0);
   const touchStart = useRef(null);
   const dragY = useMotionValue(0);
   const DURATION = 5500;
@@ -453,8 +471,9 @@ function StoryViewer({ initialChannelIdx = 0, onMarkViewed, onClose, onJumpToPie
   }, [channel.id, onMarkViewed]);
 
   useEffect(() => {
-    setProgress(0);
-  }, [channelIdx, slideIdx]);
+    elapsedRef.current = 0;
+    progress.set(0);
+  }, [channelIdx, slideIdx, progress]);
 
   const goNext = () => {
     if (slideIdx < slides.length - 1) {
@@ -475,7 +494,8 @@ function StoryViewer({ initialChannelIdx = 0, onMarkViewed, onClose, onJumpToPie
       setChannelIdx((c) => c - 1);
       setSlideIdx(prevCh.slides.length - 1);
     } else {
-      setProgress(0);
+      elapsedRef.current = 0;
+      progress.set(0);
     }
   };
 
@@ -483,15 +503,14 @@ function StoryViewer({ initialChannelIdx = 0, onMarkViewed, onClose, onJumpToPie
     if (paused) return;
     let raf;
     let last = performance.now();
-    let elapsed = progress * DURATION;
     const tick = (now) => {
-      elapsed += now - last;
+      elapsedRef.current += now - last;
       last = now;
-      if (elapsed >= DURATION) {
+      if (elapsedRef.current >= DURATION) {
         goNext();
         return;
       }
-      setProgress(elapsed / DURATION);
+      progress.set(elapsedRef.current / DURATION);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -597,14 +616,18 @@ function StoryViewer({ initialChannelIdx = 0, onMarkViewed, onClose, onJumpToPie
           style={{ gridTemplateColumns: `repeat(${slides.length}, 1fr)` }}
           aria-hidden="true"
         >
-          {slides.map((s, i) => {
-            const fill = i < slideIdx ? 1 : i === slideIdx ? progress : 0;
-            return (
-              <div key={s.id} className="story-bar-track">
-                <div className="story-bar-fill" style={{ transform: `scaleX(${fill})` }} />
-              </div>
-            );
-          })}
+          {slides.map((s, i) => (
+            <div key={s.id} className="story-bar-track">
+              {i === slideIdx ? (
+                <motion.div className="story-bar-fill" style={{ scaleX: progress }} />
+              ) : (
+                <div
+                  className="story-bar-fill"
+                  style={{ transform: `scaleX(${i < slideIdx ? 1 : 0})` }}
+                />
+              )}
+            </div>
+          ))}
         </div>
 
         {/* Story header with channel avatar & quick circle switcher */}
@@ -1094,6 +1117,7 @@ export default function App() {
         data-theme={night ? 'night' : 'day'}
         aria-label="SENO hanging collection. Drag, scroll, or use arrow keys to browse."
         onPointerMove={(e) => {
+          if (e.pointerType !== 'mouse') return;
           const rect = stage.current?.getBoundingClientRect();
           if (!rect) return;
           pointerX.set(((e.clientX - rect.left) / rect.width) * 2 - 1);

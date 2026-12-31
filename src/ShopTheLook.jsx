@@ -17,32 +17,30 @@ const getSpread = () => {
   return 38;
 };
 
-function Figure({ look, idx, rotation, spread, isFront, isBack, still, night, onOpen }) {
+function Figure({ look, idx, rotation, spread, isFront, isBack, inView, still, night, onOpen }) {
   const angle = useTransform(rotation, (r) => (idx - r) * STEP);
   const depth = useTransform(angle, (a) => (Math.cos(a) + 1) / 2); // 1 front, 0 back
   const left = useTransform([angle, spread], ([a, sp]) => `${50 + Math.sin(a) * sp}%`);
   const scale = useTransform(depth, (d) => 0.52 + 0.48 * d);
   const y = useTransform(depth, (d) => `${-(1 - d) * 14}%`);
-  const opacity = useTransform(depth, (d) => (night ? 0.6 + 0.4 * d : 0.3 + 0.7 * d * d));
-  const filter = useTransform(depth, (d) => (night
-    ? `blur(${(1 - d) * 1.5}px) brightness(${0.55 + 0.5 * d})`
-    : `blur(${(1 - d) * 3}px) saturate(${0.5 + d / 2})`));
+  const opacity = useTransform(depth, (d) => (night ? 0.55 + 0.45 * d : 0.3 + 0.7 * d * d));
   const zIndex = useTransform(depth, (d) => 1 + Math.round(d * 100));
 
   return (
     <motion.div style={{ left, zIndex }} className={`absolute bottom-6 h-[var(--fh)] w-0 transition-[opacity,visibility] duration-300 ${isBack ? 'max-sm:pointer-events-none max-sm:invisible max-sm:opacity-0' : ''}`}>
       <motion.div
-        style={{ y, scale, opacity, filter, transformOrigin: '50% 100%' }}
-        className="absolute bottom-0 left-0 h-full w-max"
+        style={{ y, scale, opacity, transformOrigin: '50% 100%' }}
+        className="absolute bottom-0 left-0 h-full w-max will-change-transform"
       >
         <div className="relative h-full w-max -translate-x-1/2">
-          <div aria-hidden="true" className="absolute inset-x-[16%] -bottom-1 h-5 rounded-[50%] bg-black/30 blur-md" />
+          <div aria-hidden="true" className="absolute inset-x-[14%] -bottom-1.5 h-6 rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.34)_0%,transparent_72%)]" />
           <motion.img
             src={look.modelImage}
             alt={`Look ${look.number}: ${look.title}`}
             draggable="false"
-            animate={still ? {} : { scaleY: [1, 1.006, 1], rotate: [-0.25, 0.25, -0.25] }}
-            transition={{ duration: 5 + idx * 0.4, repeat: Infinity, ease: 'easeInOut' }}
+            decoding="async"
+            animate={!still && inView && isFront ? { scaleY: [1, 1.006, 1], rotate: [-0.25, 0.25, -0.25] } : { scaleY: 1, rotate: 0 }}
+            transition={!still && inView && isFront ? { duration: 5 + idx * 0.4, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.3 }}
             style={{ transformOrigin: '50% 100%', height: 'var(--fh)', width: 'auto', maxWidth: 'none' }}
             className="pointer-events-none relative block select-none"
           />
@@ -94,11 +92,11 @@ function LookDrawer({ look, highlight, night, onClose, onAddItems, onOpenBag }) 
   return (
     <motion.div className="fixed inset-0 z-[200] flex justify-end" role="dialog" aria-modal="true"
       aria-label={look.title} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <div onClick={onClose} className="absolute inset-0 bg-black/35 backdrop-blur-sm" />
+      <div onClick={onClose} className="absolute inset-0 bg-black/45 sm:bg-black/35 sm:backdrop-blur-sm" />
       <motion.aside
         initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
         transition={{ type: 'spring', stiffness: 300, damping: 32 }}
-        className={`relative flex h-full w-full max-w-[440px] flex-col gap-4 overflow-y-auto p-6 sm:p-7 backdrop-blur-2xl ${night ? 'border-l border-white/15 bg-[#191614]/88 text-[#f3ede5]' : 'border-l border-black/10 bg-[#faf6f1]/85 text-[#1d1917]'}`}
+        className={`relative flex h-full w-full max-w-[440px] flex-col gap-4 overflow-y-auto p-6 sm:p-7 sm:backdrop-blur-xl ${night ? 'border-l border-white/15 bg-[#191614]/96 sm:bg-[#191614]/88 text-[#f3ede5]' : 'border-l border-black/10 bg-[#faf6f1]/96 sm:bg-[#faf6f1]/85 text-[#1d1917]'}`}
       >
         <div className="flex items-start justify-between gap-4 border-b border-current/10 pb-5">
           <div>
@@ -115,6 +113,7 @@ function LookDrawer({ look, highlight, night, onClose, onAddItems, onOpenBag }) 
               <img
                 src={item.thumb}
                 alt=""
+                decoding="async"
                 className={item.thumbCrop === 'trouser'
                   ? 'h-full w-full object-cover object-[50%_76%] scale-[1.35]'
                   : 'h-full w-full object-contain p-1.5'}
@@ -347,7 +346,7 @@ export default function ShopTheLook({ night = false, onAddToBag, onOpenBag }) {
         </motion.div>
 
         {LOOKS.map((l, i) => (
-          <Figure isBack={[2, COUNT - 2].includes(wrap(i - front))} night={night} key={l.id} look={l} idx={i} rotation={rotation} spread={spread} still={still} isFront={front === i}
+          <Figure isBack={[2, COUNT - 2].includes(wrap(i - front))} night={night} key={l.id} look={l} idx={i} rotation={rotation} spread={spread} inView={inView} still={still} isFront={front === i}
             onOpen={(spot) => setOpen({ look: l, spot })} />
         ))}
       </div>

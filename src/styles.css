@@ -413,13 +413,12 @@
 
 .floor-shadow {
   position: absolute;
-  left: 20%;
-  right: 20%;
-  bottom: 4%;
-  height: 16px;
+  left: 16%;
+  right: 16%;
+  bottom: 3.5%;
+  height: 20px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(38, 26, 18, 0.22) 0%, transparent 72%);
-  filter: blur(5px);
+  background: radial-gradient(ellipse at center, rgba(38, 26, 18, 0.24) 0%, transparent 72%);
   pointer-events: none;
 }
 
@@ -1536,5 +1535,39 @@ dialog[data-theme='night'] .modal-stage {
 @media (prefers-reduced-motion: reduce) {
   .idle {
     animation: none;
+  }
+}
+
+/* Mobile & touch GPU performance: skip expensive per-frame drop-shadow, SVG grain, and backdrop blur passes */
+@media (max-width: 768px), (hover: none), (pointer: coarse) {
+  .studio-grain {
+    display: none;
+  }
+
+  .garment-layer img,
+  .stage[data-theme='night'] .garment-layer img,
+  .story-garment-front,
+  .story-trio img {
+    filter: none;
+    transition: none;
+  }
+
+  .lookbook-cue,
+  .light-corner,
+  .stage-swatches,
+  .story-fit-card,
+  .close,
+  .story-backdrop,
+  .sheet-backdrop,
+  dialog::backdrop {
+    backdrop-filter: none;
+  }
+
+  .story-backdrop {
+    background: rgba(12, 10, 9, 0.94);
+  }
+
+  .sheet-backdrop {
+    background: rgba(18, 14, 12, 0.72);
   }
 }
